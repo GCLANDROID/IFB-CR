@@ -34,6 +34,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
@@ -62,7 +63,9 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 import okhttp3.OkHttpClient;
@@ -2161,12 +2164,14 @@ public class DisplayMatrixActivity extends AppCompatActivity {
         pd.setMessage("Loading..");
         pd.setCancelable(false);
 
-        AndroidNetworking.upload(AppController.APIURL+"api/post_DisplayMatrix")
+        //AndroidNetworking.upload(AppController.APIURL+"api/post_DisplayMatrix")
+        AndroidNetworking.upload(AppController.APIV2URL+"api/post_DisplayMatrix")
                 .addMultipartParameter("SalesDate", salesdate)
                 .addMultipartParameter("Category", category)
                 .addMultipartParameter("Model", modelId)
                 .addMultipartParameter("AEMEmployeeID", userid)
                 .addMultipartParameter("SecurityCode", securitycode)
+                .addHeaders("Authorization", "Bearer " + prefManager.getGeniusAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -2277,7 +2282,8 @@ public class DisplayMatrixActivity extends AppCompatActivity {
         progressBar.setCancelable(false);//you can cancel it by pressing back button
         progressBar.setMessage("Authenticating...");
         progressBar.show();
-        String surl = AppController.APIURL+"api/get_DisplayMatrixReport?AEMEmployeeID=" + prefManager.getUserId() + "&FinancialYear=" + finalcialchecking + "&Month=" + month + "&SecurityCode=" + prefManager.getSecurityCode();
+        //String surl = AppController.APIURL+"api/get_DisplayMatrixReport?AEMEmployeeID=" + prefManager.getUserId() + "&FinancialYear=" + finalcialchecking + "&Month=" + month + "&SecurityCode=" + prefManager.getSecurityCode();
+        String surl = AppController.APIV2URL+"api/get_DisplayMatrixReport?AEMEmployeeID=" + prefManager.getUserId() + "&FinancialYear=" + finalcialchecking + "&Month=" + month + "&SecurityCode=" + prefManager.getSecurityCode();
         Log.d("inputtlreport", surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
@@ -2324,11 +2330,16 @@ public class DisplayMatrixActivity extends AppCompatActivity {
                 Log.e("ert", error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
 
 
-        RequestQueue requestQueue = Volley.newRequestQueue(DisplayMatrixActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(DisplayMatrixActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }
@@ -2439,7 +2450,8 @@ public class DisplayMatrixActivity extends AppCompatActivity {
 
         pd.show();
 
-        String surl = AppController.APIURL+"api/get_DisplayMatrixForUpdate?AEMEmployeeID=" + prefManager.getUserId() + "&FinancialYear=" + finalcialchecking + "&Month=" + month + "&SecurityCode=" + prefManager.getSecurityCode() + "&Opertaion=1";
+        //String surl = AppController.APIURL+"api/get_DisplayMatrixForUpdate?AEMEmployeeID=" + prefManager.getUserId() + "&FinancialYear=" + finalcialchecking + "&Month=" + month + "&SecurityCode=" + prefManager.getSecurityCode() + "&Opertaion=1";
+        String surl = AppController.APIV2URL+"api/get_DisplayMatrixForUpdate?AEMEmployeeID=" + prefManager.getUserId() + "&FinancialYear=" + finalcialchecking + "&Month=" + month + "&SecurityCode=" + prefManager.getSecurityCode() + "&Opertaion=1";
         Log.d("inputtlreport", surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
@@ -2674,11 +2686,16 @@ public class DisplayMatrixActivity extends AppCompatActivity {
                 Log.e("ert", error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
 
 
-        RequestQueue requestQueue = Volley.newRequestQueue(DisplayMatrixActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(DisplayMatrixActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
         stringRequest.setRetryPolicy(new DefaultRetryPolicy(
                 6000,
@@ -2691,7 +2708,8 @@ public class DisplayMatrixActivity extends AppCompatActivity {
         pd.show();
 
 
-        String surl = AppController.APIURL+"api/get_DisplayMatrixForUpdate?AEMEmployeeID=" + prefManager.getUserId() + "&FinancialYear=" + finalcialchecking + "&Month=" + month + "&SecurityCode=" + prefManager.getSecurityCode() + "&Opertaion=2";
+        //String surl = AppController.APIURL+"api/get_DisplayMatrixForUpdate?AEMEmployeeID=" + prefManager.getUserId() + "&FinancialYear=" + finalcialchecking + "&Month=" + month + "&SecurityCode=" + prefManager.getSecurityCode() + "&Opertaion=2";
+        String surl = AppController.APIV2URL+"api/get_DisplayMatrixForUpdate?AEMEmployeeID=" + prefManager.getUserId() + "&FinancialYear=" + finalcialchecking + "&Month=" + month + "&SecurityCode=" + prefManager.getSecurityCode() + "&Opertaion=2";
         Log.d("inputtlreport", surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
@@ -2869,11 +2887,16 @@ public class DisplayMatrixActivity extends AppCompatActivity {
                 Log.e("ert", error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
 
 
-        RequestQueue requestQueue = Volley.newRequestQueue(DisplayMatrixActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(DisplayMatrixActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
         stringRequest.setRetryPolicy(new DefaultRetryPolicy(
                 6000,
@@ -2898,7 +2921,8 @@ public class DisplayMatrixActivity extends AppCompatActivity {
 
         pd.show();
 
-        String surl = AppController.APIURL+"api/get_DisplayMatrixForUpdate?AEMEmployeeID=" + prefManager.getUserId() + "&FinancialYear=" + finalcialchecking + "&Month=" + premonth + "&SecurityCode=" + prefManager.getSecurityCode() + "&Opertaion=1";
+        //String surl = AppController.APIURL+"api/get_DisplayMatrixForUpdate?AEMEmployeeID=" + prefManager.getUserId() + "&FinancialYear=" + finalcialchecking + "&Month=" + premonth + "&SecurityCode=" + prefManager.getSecurityCode() + "&Opertaion=1";
+        String surl = AppController.APIV2URL+"api/get_DisplayMatrixForUpdate?AEMEmployeeID=" + prefManager.getUserId() + "&FinancialYear=" + finalcialchecking + "&Month=" + premonth + "&SecurityCode=" + prefManager.getSecurityCode() + "&Opertaion=1";
         Log.d("inputtlreportpre", surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
@@ -3131,9 +3155,14 @@ public class DisplayMatrixActivity extends AppCompatActivity {
                 Log.e("ert", error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-       RequestQueue requestQueue = Volley.newRequestQueue(DisplayMatrixActivity.this);
+       RequestQueue requestQueue = Volley.newRequestQueue(DisplayMatrixActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
         stringRequest.setRetryPolicy(new DefaultRetryPolicy(
                 6000,
@@ -3157,7 +3186,8 @@ public class DisplayMatrixActivity extends AppCompatActivity {
         }
 
         pd.show();
-        String surl = AppController.APIURL+"api/get_DisplayMatrixForUpdate?AEMEmployeeID=" + prefManager.getUserId() + "&FinancialYear=" + finalcialchecking + "&Month=" + premonth + "&SecurityCode=" + prefManager.getSecurityCode() + "&Opertaion=2";
+        //String surl = AppController.APIURL+"api/get_DisplayMatrixForUpdate?AEMEmployeeID=" + prefManager.getUserId() + "&FinancialYear=" + finalcialchecking + "&Month=" + premonth + "&SecurityCode=" + prefManager.getSecurityCode() + "&Opertaion=2";
+        String surl = AppController.APIV2URL+"api/get_DisplayMatrixForUpdate?AEMEmployeeID=" + prefManager.getUserId() + "&FinancialYear=" + finalcialchecking + "&Month=" + premonth + "&SecurityCode=" + prefManager.getSecurityCode() + "&Opertaion=2";
         Log.d("inputtlreportpre", surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
@@ -3330,11 +3360,16 @@ public class DisplayMatrixActivity extends AppCompatActivity {
                 Log.e("ert", error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
 
 
-        RequestQueue requestQueue = Volley.newRequestQueue(DisplayMatrixActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(DisplayMatrixActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
         stringRequest.setRetryPolicy(new DefaultRetryPolicy(
                 6000,
@@ -3704,6 +3739,7 @@ public class DisplayMatrixActivity extends AppCompatActivity {
         pd.setCancelable(false);
         Log.d("shubusen", "1");
 
+        //AndroidNetworking.upload(AppController.APIURL+"api/post_DisplayMatrixWithProductCopy")
         AndroidNetworking.upload(AppController.APIURL+"api/post_DisplayMatrixWithProductCopy")
                 .addMultipartParameter("AEMEmployeeID", prefManager.getUserId())
                 .addMultipartParameter("CategoryID1", "IFBPC1000024")
@@ -3713,6 +3749,7 @@ public class DisplayMatrixActivity extends AppCompatActivity {
                 .addMultipartParameter("CategoryID3", "IFBPC1000001")
                 .addMultipartParameter("ProductCopy3", stringFile2)
                 .addMultipartParameter("SecurityCode", prefManager.getSecurityCode())
+                .addHeaders("Authorization", "Bearer " + prefManager.getGeniusAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()

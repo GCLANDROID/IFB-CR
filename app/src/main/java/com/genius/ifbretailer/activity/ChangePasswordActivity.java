@@ -157,7 +157,7 @@ public class ChangePasswordActivity extends AppCompatActivity {
         String Confirmbase64 = Base64.encodeToString(Confitmdata, Base64.DEFAULT).replaceAll("\\s+", "");;
 
 
-        String surl = AppController.APIURL+"api/EmployeeChangedPassword?Code=" + pref.getUserCode() + "&password=" +base64+"&NewPassword="+Confirmbase64+"&SecurityCode=" + pref.getSecurityCode();
+        String surl = AppController.APIV2URL+"api/EmployeeChangedPassword?Code=" + pref.getUserCode() + "&password=" +base64+"&NewPassword="+Confirmbase64+"&SecurityCode=" + pref.getSecurityCode();
         Log.d("inputLogin", surl);
         final ProgressDialog progressBar = new ProgressDialog(this);
         progressBar.setCancelable(false);//you can cancel it by pressing back button

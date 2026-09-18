@@ -26,6 +26,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
@@ -51,6 +52,8 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 
 import okhttp3.OkHttpClient;
@@ -284,7 +287,8 @@ public class CompetitorSaleActivity extends AppCompatActivity {
         progressBar.setCancelable(false);//you can cancel it by pressing back button
         progressBar.setMessage("Authenticating...");
         progressBar.show();
-        String surl = AppController.APIURL+"api/get_CompetitorSalesUpdatedDetails?AEMEmployeeID=" + prefManager.getUserId() + "&Operation=1&SecurityCode=" + prefManager.getSecurityCode();
+        //String surl = AppController.APIURL+"api/get_CompetitorSalesUpdatedDetails?AEMEmployeeID=" + prefManager.getUserId() + "&Operation=1&SecurityCode=" + prefManager.getSecurityCode();
+        String surl = AppController.APIV2URL+"api/get_CompetitorSalesUpdatedDetails?AEMEmployeeID=" + prefManager.getUserId() + "&Operation=1&SecurityCode=" + prefManager.getSecurityCode();
         Log.d("inputSalesReport", surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
@@ -347,9 +351,14 @@ public class CompetitorSaleActivity extends AppCompatActivity {
                 Log.e("ert", error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(CompetitorSaleActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(CompetitorSaleActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
     }
 
@@ -488,7 +497,8 @@ public class CompetitorSaleActivity extends AppCompatActivity {
         pd.setMessage("Loading..");
         pd.setCancelable(false);
 
-        AndroidNetworking.upload(AppController.APIURL+"api/post_CompitetorSales")
+        //AndroidNetworking.upload(AppController.APIURL+"api/post_CompitetorSales")
+        AndroidNetworking.upload(AppController.APIV2URL+"api/post_CompitetorSales")
                 .addMultipartParameter("ZoneID", zoneId)
                 .addMultipartParameter("BranchID", branchId)
                 .addMultipartParameter("AEMEmployeeID", aemId)
@@ -498,9 +508,7 @@ public class CompetitorSaleActivity extends AppCompatActivity {
                 .addMultipartParameter("Category", compItem)
                 .addMultipartParameter("SecurityCode", securitycode)
                 .addMultipartParameter("CSRRemarks", etRemarks.getText().toString())
-
-
-
+                .addHeaders("Authorization", "Bearer " + prefManager.getGeniusAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -602,7 +610,8 @@ public class CompetitorSaleActivity extends AppCompatActivity {
         progressBar.setCancelable(false);//you can cancel it by pressing back button
         progressBar.setMessage("Authenticating...");
         progressBar.show();
-        String surl = AppController.APIURL+"api/get_CompetitorSalesUpdatedDetails?AEMEmployeeID=" + prefManager.getUserId() + "&Operation=1&SecurityCode=" + prefManager.getSecurityCode();
+        //String surl = AppController.APIURL+"api/get_CompetitorSalesUpdatedDetails?AEMEmployeeID=" + prefManager.getUserId() + "&Operation=1&SecurityCode=" + prefManager.getSecurityCode();
+        String surl = AppController.APIV2URL+"api/get_CompetitorSalesUpdatedDetails?AEMEmployeeID=" + prefManager.getUserId() + "&Operation=1&SecurityCode=" + prefManager.getSecurityCode();
         Log.d("inputtlreport", surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
@@ -649,11 +658,16 @@ public class CompetitorSaleActivity extends AppCompatActivity {
                 Log.e("ert", error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
 
 
-        RequestQueue requestQueue = Volley.newRequestQueue(CompetitorSaleActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(CompetitorSaleActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }

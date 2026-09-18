@@ -15,6 +15,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
@@ -34,6 +35,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 public class ESubCatActivity extends AppCompatActivity {
     ArrayList<EcatelougeModel> itemList=new ArrayList<>();
@@ -82,7 +85,8 @@ public class ESubCatActivity extends AppCompatActivity {
         llMain.setVisibility(View.GONE);
         llNoData.setVisibility(View.GONE);
         llAgain.setVisibility(View.GONE);
-        String surl = AppController.APIURL+"api/get_ProductCatalog?ECatalogID="+ECatalogID+"&CategoryId="+catId+"&Operation=3";
+        //String surl = AppController.APIURL+"api/get_ProductCatalog?ECatalogID="+ECatalogID+"&CategoryId="+catId+"&Operation=3";
+        String surl = AppController.APIV2URL+"api/get_ProductCatalog?ECatalogID="+ECatalogID+"&CategoryId="+catId+"&Operation=3";
         Log.d("inputSalesReport", surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
@@ -150,9 +154,14 @@ public class ESubCatActivity extends AppCompatActivity {
                 Log.e("ert", error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(ESubCatActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(ESubCatActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
     }
 

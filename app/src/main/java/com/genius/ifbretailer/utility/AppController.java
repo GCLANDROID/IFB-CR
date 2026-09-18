@@ -33,10 +33,13 @@ public class AppController {
 
     public static  int ifbrefsize=0;
     public static String refid="";
+    public static String appVersion="";
 
     public static  int ifbrefffsize=0;
     public static String refffid="";
     public static String APIURL="https://nonfss.geniusconsultant.com/IFBiOSApi/";
+    public static String APIV2URL="https://ifb.geniushrtech.com/IFBApi/";
+
 
     public static String getFreshValue(String value, String defaultValue) {
         return ( value == null  || value.equals("null")) ? defaultValue : value;

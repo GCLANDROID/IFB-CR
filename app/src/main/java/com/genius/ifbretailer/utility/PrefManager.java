@@ -1383,13 +1383,14 @@ public class PrefManager {
     }
 
 
+    public void saveGeniusAccessToken(String GeniusAccessToken){
+        _editorPref.putString("GeniusAccessToken", GeniusAccessToken);
+        _editorPref.commit();
+    }
 
-
-
-
-
-
-
+    public String getGeniusAccessToken(){
+        return _pref.getString("GeniusAccessToken","");
+    }
 
 
 }

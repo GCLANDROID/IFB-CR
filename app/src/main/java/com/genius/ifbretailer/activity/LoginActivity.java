@@ -1,5 +1,7 @@
 package com.genius.ifbretailer.activity;
 
+import static com.genius.ifbretailer.utility.Util.SECRET_KEY;
+
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.app.AlertDialog;
@@ -27,17 +29,26 @@ import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
+import com.android.volley.toolbox.HurlStack;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
+import com.androidnetworking.AndroidNetworking;
+import com.androidnetworking.common.Priority;
+import com.androidnetworking.error.ANError;
+import com.androidnetworking.interfaces.JSONObjectRequestListener;
 import com.genius.ifbretailer.R;
 import com.genius.ifbretailer.utility.AppController;
 import com.genius.ifbretailer.utility.PrefManager;
+import com.genius.ifbretailer.utility.UnsafeOkHttpClient;
+import com.genius.ifbretailer.utility.Util;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.UnsupportedEncodingException;
+
+import okhttp3.OkHttpClient;
 
 public class LoginActivity extends AppCompatActivity {
     ImageView imgLogin;
@@ -74,7 +85,7 @@ public class LoginActivity extends AppCompatActivity {
         try {
             PackageInfo pInfo = getApplicationContext().getPackageManager().getPackageInfo(getPackageName(), 0);
             version = pInfo.versionName;
-
+            AppController.appVersion = version;
             Log.d("sddk", version);
             Log.d("sdkl", String.valueOf(version));
         } catch (PackageManager.NameNotFoundException e) {
@@ -126,7 +137,8 @@ public class LoginActivity extends AppCompatActivity {
         }
         String base64 = Base64.encodeToString(data, Base64.DEFAULT).replaceAll("\\s+", "");;
 
-        String surl = AppController.APIURL+"api/RTLAuthenticateWithEncryption?LoginID=" + etUserID.getText().toString() + "&password=" +base64+"&IMEI=1122&SecurityCode=" + etSecurityCode.getText().toString() + "&DeviceID=1233&DeviceType="+version;
+        //String surl = AppController.APIURL+"api/RTLAuthenticateWithEncryption?LoginID=" + etUserID.getText().toString() + "&password=" +base64+"&IMEI=1122&SecurityCode=" + etSecurityCode.getText().toString() + "&DeviceID=1233&DeviceType="+version;
+        String surl = AppController.APIV2URL+"api/RTLAuthenticateWithEncryptionV1?LoginID=" + etUserID.getText().toString() + "&password=" +base64+"&IMEI=1122&SecurityCode=" + etSecurityCode.getText().toString() + "&DeviceID=1233&DeviceType="+version;
         Log.d("inputLogin", surl);
         final ProgressDialog progressBar = new ProgressDialog(this);
         progressBar.setCancelable(false);//you can cancel it by pressing back button
@@ -207,7 +219,7 @@ public class LoginActivity extends AppCompatActivity {
                                     prefManager.saveSubDealerType(SubDearlerType);
                                     String SalesPartyCode=obj.optString("SalesPartyCode");
                                     prefManager.saveSalesPartyCode(SalesPartyCode);
-
+                                    prefManager.saveGeniusAccessToken(obj.optString("Access_Token"));
 
 
                                 }
@@ -242,9 +254,8 @@ public class LoginActivity extends AppCompatActivity {
         }) {
 
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(LoginActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(LoginActivity.this,getHurlStack());
         requestQueue.add(stringRequest);
-
     }
 
 
@@ -288,5 +299,9 @@ public class LoginActivity extends AppCompatActivity {
     }
 
 
-
+    public static HurlStack getHurlStack(){
+        OkHttpClient okHttpClient = UnsafeOkHttpClient.getUnsafeOkHttpClient();
+        HurlStack hurlStack = new HurlStack(null, okHttpClient.sslSocketFactory());
+        return hurlStack;
+    }
 }

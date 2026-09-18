@@ -176,7 +176,8 @@ public class DeliveryAddressUpdateActivity extends AppCompatActivity {
         pd.setMessage("Loading..");
         pd.setCancelable(false);
 
-        AndroidNetworking.upload(AppController.APIURL+"api/post_EmployeeSalesManage")
+        //AndroidNetworking.upload(AppController.APIURL+"api/post_EmployeeSalesManage")
+        AndroidNetworking.upload(AppController.APIV2URL+"api/post_EmployeeSalesManage")
                 .addMultipartParameter("TransNo", "0")
                 .addMultipartParameter("ReferenceNo", refNo)
                 .addMultipartParameter("AEMEmployeeID", prefManager.getUserId())
@@ -216,7 +217,7 @@ public class DeliveryAddressUpdateActivity extends AppCompatActivity {
                 .addMultipartParameter("Operation", "3")
                 .addMultipartParameter("SubOperation", "4")
                 .addMultipartParameter("SecurityCode", prefManager.getSecurityCode())
-
+                .addHeaders("Authorization", "Bearer " + prefManager.getGeniusAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()

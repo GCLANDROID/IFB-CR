@@ -27,6 +27,7 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
@@ -51,6 +52,8 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 public class MonthWiseIncentiveFeddbackActivity extends AppCompatActivity {
     LinearLayout llYes,llNo,llYesAns;
@@ -179,7 +182,8 @@ public class MonthWiseIncentiveFeddbackActivity extends AppCompatActivity {
        progressDialog.setMessage("Loading..");
        progressDialog.setCancelable(false);
        progressDialog.show();
-        String surl = AppController.APIURL+"api/get_EmployeeIncFeedbackRTL?AEMEmployeeID="+prefManager.getUserId()+"&FinancialYear="+financialYear+"&Month="+month+"&Operation=2&SecurityCode="+prefManager.getSecurityCode();
+        //String surl = AppController.APIURL+"api/get_EmployeeIncFeedbackRTL?AEMEmployeeID="+prefManager.getUserId()+"&FinancialYear="+financialYear+"&Month="+month+"&Operation=2&SecurityCode="+prefManager.getSecurityCode();
+        String surl = AppController.APIV2URL+"api/get_EmployeeIncFeedbackRTL?AEMEmployeeID="+prefManager.getUserId()+"&FinancialYear="+financialYear+"&Month="+month+"&Operation=2&SecurityCode="+prefManager.getSecurityCode();
         Log.d("inputSalesReport", surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
@@ -232,9 +236,14 @@ public class MonthWiseIncentiveFeddbackActivity extends AppCompatActivity {
                 Log.e("ert", error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(MonthWiseIncentiveFeddbackActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(MonthWiseIncentiveFeddbackActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
     }
 
@@ -455,7 +464,8 @@ public class MonthWiseIncentiveFeddbackActivity extends AppCompatActivity {
         pd.setCancelable(false);
         pd.show();
 
-        AndroidNetworking.upload(AppController.APIURL+"api/post_EmployeeIncFeedbackRTL")
+        //AndroidNetworking.upload(AppController.APIURL+"api/post_EmployeeIncFeedbackRTL")
+        AndroidNetworking.upload(AppController.APIV2URL+"api/post_EmployeeIncFeedbackRTL")
                 .addMultipartParameter("AEMEmployeeID", prefManager.getUserId())
                 .addMultipartParameter("MobileNo", etMob.getText().toString())
                 .addMultipartParameter("R_Status", rstatus)
@@ -464,7 +474,7 @@ public class MonthWiseIncentiveFeddbackActivity extends AppCompatActivity {
                 .addMultipartParameter("ModeOfPayment", mode)
                 .addMultipartParameter("Remarks", etFeedback.getText().toString())
                 .addMultipartParameter("SecurityCode", prefManager.getSecurityCode())
-
+                .addHeaders("Authorization", "Bearer " + prefManager.getGeniusAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()

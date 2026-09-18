@@ -21,6 +21,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
@@ -40,7 +41,8 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Calendar;
-
+import java.util.HashMap;
+import java.util.Map;
 
 
 public class CompSaleReportActivity extends AppCompatActivity {
@@ -149,7 +151,8 @@ public class CompSaleReportActivity extends AppCompatActivity {
         llMain.setVisibility(View.GONE);
         llNoData.setVisibility(View.GONE);
         llAgain.setVisibility(View.GONE);
-        String surl = AppController.APIURL+"api/get_CompetitorSalesCheckingByYrMonth?AEMEmployeeID=" + prefManager.getUserId() + "&FinancialYear=" + financialYear + "&Month=" + previousmonth + "&SecurityCode=" + prefManager.getSecurityCode();
+        //String surl = AppController.APIURL+"api/get_CompetitorSalesCheckingByYrMonth?AEMEmployeeID=" + prefManager.getUserId() + "&FinancialYear=" + financialYear + "&Month=" + previousmonth + "&SecurityCode=" + prefManager.getSecurityCode();
+        String surl = AppController.APIV2URL+"api/get_CompetitorSalesCheckingByYrMonth?AEMEmployeeID=" + prefManager.getUserId() + "&FinancialYear=" + financialYear + "&Month=" + previousmonth + "&SecurityCode=" + prefManager.getSecurityCode();
         Log.d("inputtlreport", surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
@@ -226,11 +229,16 @@ public class CompSaleReportActivity extends AppCompatActivity {
                 Log.e("ert", error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
 
 
-        RequestQueue requestQueue = Volley.newRequestQueue(CompSaleReportActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(CompSaleReportActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
         stringRequest.setRetryPolicy(new DefaultRetryPolicy(
                 MY_SOCKET_TIMEOUT_MS,

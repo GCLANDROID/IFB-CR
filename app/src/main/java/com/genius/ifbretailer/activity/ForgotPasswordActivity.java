@@ -61,7 +61,8 @@ public class ForgotPasswordActivity extends AppCompatActivity {
 
     public void postFunction() {
 
-        String surl = AppController.APIURL+"api/forgotPassword?UserID=" + etUserId.getText().toString() + "&SecurityCode=" + etSecurityCode.getText().toString() ;
+        //String surl = AppController.APIURL+"api/forgotPassword?UserID=" + etUserId.getText().toString() + "&SecurityCode=" + etSecurityCode.getText().toString() ;
+        String surl = AppController.APIV2URL+"api/forgotPassword?UserID=" + etUserId.getText().toString() + "&SecurityCode=" + etSecurityCode.getText().toString() ;
         Log.d("inputLogin", surl);
         final ProgressDialog progressBar = new ProgressDialog(this);
         progressBar.setCancelable(false);//you can cancel it by pressing back button
@@ -109,7 +110,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
         }) {
 
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(ForgotPasswordActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(ForgotPasswordActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }

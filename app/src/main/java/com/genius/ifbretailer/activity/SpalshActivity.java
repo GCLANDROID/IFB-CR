@@ -6,10 +6,15 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.util.Log;
 
 import com.genius.ifbretailer.R;
+import com.genius.ifbretailer.utility.AppController;
 import com.genius.ifbretailer.utility.CreativePermission;
 import com.genius.ifbretailer.utility.PrefManager;
 
@@ -69,7 +74,18 @@ public class SpalshActivity extends AppCompatActivity {
     private void initialize() {
         myPermission = new CreativePermission(this, PERMISSION_ALL);
         prefManager=new PrefManager(SpalshActivity.this);
-
+        try {
+            PackageManager packageManager = getApplicationContext().getPackageManager();
+            PackageInfo packageInfo;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                packageInfo = packageManager.getPackageInfo(getPackageName(), PackageManager.PackageInfoFlags.of(0));
+            } else {
+                packageInfo = packageManager.getPackageInfo(getPackageName(), 0);
+            }
+            AppController.appVersion = packageInfo.versionName;
+        } catch (PackageManager.NameNotFoundException e) {
+            e.printStackTrace();
+        }
     }
 
     @Override

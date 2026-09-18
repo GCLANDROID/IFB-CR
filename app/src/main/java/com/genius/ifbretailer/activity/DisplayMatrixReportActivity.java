@@ -21,6 +21,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
@@ -40,7 +41,8 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Calendar;
-
+import java.util.HashMap;
+import java.util.Map;
 
 
 public class DisplayMatrixReportActivity extends AppCompatActivity {
@@ -158,7 +160,8 @@ public class DisplayMatrixReportActivity extends AppCompatActivity {
         llNoData.setVisibility(View.GONE);
         tvMonth.setText("");
 
-        String surl = AppController.APIURL+"api/get_EmployeeDisplayMatrixReport?AEMEmployeeID="+prefManager.getUserId()+"&FinancialYear="+financialYear+"&Month="+month+"&SecurityCode="+prefManager.getSecurityCode();
+        //String surl = AppController.APIURL+"api/get_EmployeeDisplayMatrixReport?AEMEmployeeID="+prefManager.getUserId()+"&FinancialYear="+financialYear+"&Month="+month+"&SecurityCode="+prefManager.getSecurityCode();
+        String surl = AppController.APIV2URL+"api/get_EmployeeDisplayMatrixReport?AEMEmployeeID="+prefManager.getUserId()+"&FinancialYear="+financialYear+"&Month="+month+"&SecurityCode="+prefManager.getSecurityCode();
         Log.d("inputtlreport", surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
@@ -231,11 +234,16 @@ public class DisplayMatrixReportActivity extends AppCompatActivity {
                 Log.e("ert", error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
 
 
-        RequestQueue requestQueue = Volley.newRequestQueue(DisplayMatrixReportActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(DisplayMatrixReportActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
         stringRequest.setRetryPolicy(new DefaultRetryPolicy(
                 6000,

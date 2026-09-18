@@ -31,6 +31,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
@@ -70,6 +71,8 @@ import java.security.NoSuchAlgorithmException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 import javax.net.ssl.HttpsURLConnection;
 
@@ -182,7 +185,8 @@ public class DashboardActivity extends AppCompatActivity  {
         String base64 = Base64.encodeToString(data, Base64.DEFAULT).replaceAll("\\s+", "");
         ;
 
-        String surl = AppController.APIURL+"api/RTLAuthenticateWithEncryption?LoginID=" + prefManager.getMasterId() + "&password=" + base64 + "&IMEI=1122&SecurityCode=" + prefManager.getSecurityCode() + "&DeviceID=1233&DeviceType=" + version;
+        //String surl = AppController.APIURL+"api/RTLAuthenticateWithEncryption?LoginID=" + prefManager.getMasterId() + "&password=" + base64 + "&IMEI=1122&SecurityCode=" + prefManager.getSecurityCode() + "&DeviceID=1233&DeviceType=" + version;
+        String surl = AppController.APIV2URL+"api/RTLAuthenticateWithEncryptionV1?LoginID=" + prefManager.getMasterId() + "&password=" + base64 + "&IMEI=1122&SecurityCode=" + prefManager.getSecurityCode() + "&DeviceID=1233&DeviceType=" + version;
         Log.d("inputLogin", surl);
         llLoader.setVisibility(View.VISIBLE);
         llMain.setVisibility(View.GONE);
@@ -284,7 +288,7 @@ public class DashboardActivity extends AppCompatActivity  {
         }) {
 
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(DashboardActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(DashboardActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
     }
 
@@ -382,9 +386,9 @@ public class DashboardActivity extends AppCompatActivity  {
         llCP.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(DashboardActivity.this, ChangePasswordActivity.class);
+                /*Intent intent = new Intent(DashboardActivity.this, ChangePasswordActivity.class);
                 intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(intent);
+                startActivity(intent);*/
             }
         });
 
@@ -421,7 +425,7 @@ public class DashboardActivity extends AppCompatActivity  {
     }
 
     private void checkBersion() {
-        String surl = AppController.APIURL+"api/ApkVersionChecking";
+        String surl = AppController.APIV2URL+"api/ApkVersionChecking";
         llLoader.setVisibility(View.VISIBLE);
         llMain.setVisibility(View.GONE);
 
@@ -468,9 +472,14 @@ public class DashboardActivity extends AppCompatActivity  {
                 Log.e("ert", error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(DashboardActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(DashboardActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }

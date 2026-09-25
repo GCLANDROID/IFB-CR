@@ -204,7 +204,7 @@ public class ChangePasswordActivity extends AppCompatActivity {
         }) {
 
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(ChangePasswordActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(ChangePasswordActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }

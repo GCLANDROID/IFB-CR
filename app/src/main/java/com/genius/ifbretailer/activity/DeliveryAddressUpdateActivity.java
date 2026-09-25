@@ -260,6 +260,11 @@ public class DeliveryAddressUpdateActivity extends AppCompatActivity {
                     public void onError(ANError error) {
                         pd.dismiss();
                         Toast.makeText(getApplicationContext(), "Something went wrong", Toast.LENGTH_LONG);
+                        if (error.getErrorCode() == 401){
+                            Intent intent = new Intent(DeliveryAddressUpdateActivity.this, LoginActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }

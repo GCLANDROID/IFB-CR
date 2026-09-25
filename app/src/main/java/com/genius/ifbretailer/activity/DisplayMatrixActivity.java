@@ -3740,7 +3740,7 @@ public class DisplayMatrixActivity extends AppCompatActivity {
         Log.d("shubusen", "1");
 
         //AndroidNetworking.upload(AppController.APIURL+"api/post_DisplayMatrixWithProductCopy")
-        AndroidNetworking.upload(AppController.APIURL+"api/post_DisplayMatrixWithProductCopy")
+        AndroidNetworking.upload(AppController.APIV2URL+"api/post_DisplayMatrixWithProductCopy")
                 .addMultipartParameter("AEMEmployeeID", prefManager.getUserId())
                 .addMultipartParameter("CategoryID1", "IFBPC1000024")
                 .addMultipartParameter("ProductCopy1", stringFile)

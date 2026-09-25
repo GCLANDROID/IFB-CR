@@ -14,6 +14,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
@@ -29,6 +30,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.UnsupportedEncodingException;
+import java.util.HashMap;
+import java.util.Map;
 
 public class SaleDashboardActivity extends AppCompatActivity {
     LinearLayout llManage,llReport,llDownload,llCompetitorSales;
@@ -128,7 +131,8 @@ public class SaleDashboardActivity extends AppCompatActivity {
         }
         String base64 = Base64.encodeToString(data, Base64.DEFAULT).replaceAll("\\s+", "");;
 
-        String surl = AppController.APIURL+"api/RTLAuthenticateWithEncryption?LoginID=" + prefManager.getMasterId() + "&password=" +base64+"&IMEI=1122&SecurityCode=" +prefManager.getSecurityCode() + "&DeviceID=1233&DeviceType="+version;
+        ///String surl = AppController.APIURL+"api/RTLAuthenticateWithEncryption?LoginID=" + prefManager.getMasterId() + "&password=" +base64+"&IMEI=1122&SecurityCode=" +prefManager.getSecurityCode() + "&DeviceID=1233&DeviceType="+version;
+        String surl = AppController.APIV2URL+"api/RTLAuthenticateWithEncryptionV1?LoginID=" + prefManager.getMasterId() + "&password=" +base64+"&IMEI=1122&SecurityCode=" +prefManager.getSecurityCode() + "&DeviceID=1233&DeviceType="+version;
         Log.d("inputLogin", surl);
         final ProgressDialog progressDialog=new ProgressDialog(SaleDashboardActivity.this);
         progressDialog.setMessage("Loading..");
@@ -179,14 +183,14 @@ public class SaleDashboardActivity extends AppCompatActivity {
         }) {
 
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(SaleDashboardActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(SaleDashboardActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }
 
 
     private void checkBersion() {
-        String surl = AppController.APIURL+"api/ApkVersionChecking";
+        String surl = AppController.APIV2URL+"api/ApkVersionChecking";
         final ProgressDialog progressDialog=new ProgressDialog(SaleDashboardActivity.this);
         progressDialog.setMessage("Loading");
         progressDialog.setCancelable(false);
@@ -247,9 +251,14 @@ public class SaleDashboardActivity extends AppCompatActivity {
                 Log.e("ert", error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(SaleDashboardActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(SaleDashboardActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }

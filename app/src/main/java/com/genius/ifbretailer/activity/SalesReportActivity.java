@@ -95,6 +95,7 @@ public class SalesReportActivity extends AppCompatActivity {
         llNoData.setVisibility(View.GONE);
         llAgain.setVisibility(View.GONE);
         //String surl = AppController.APIURL+"api/get_EmployeeSalesRefDetails?ReferenceNo=0&UserID=" + prefManager.getUserId() + "&FinancialYear=" + financialYear + "&Month=" + month + "&Operation=2&SubOperation=" + subOperation + "&SecurityCode=" + prefManager.getSecurityCode();
+        //String surl = AppController.APIURL+"api/get_EmployeeSalesRefDetails?ReferenceNo=0&UserID=" + prefManager.getUserId() + "&FinancialYear=" + financialYear + "&Month=" + month + "&Operation=2&SubOperation=" + subOperation + "&SecurityCode=" + prefManager.getSecurityCode();
         String surl = AppController.APIV2URL+"api/get_EmployeeSalesRefDetails?ReferenceNo=0&UserID=" + prefManager.getUserId() + "&FinancialYear=" + financialYear + "&Month=" + month + "&Operation=2&SubOperation=" + subOperation + "&SecurityCode=" + prefManager.getSecurityCode();
         Log.d("inputSalesReport", surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
@@ -176,6 +177,12 @@ public class SalesReportActivity extends AppCompatActivity {
 
                 //Toast.makeText(SupAttenReportActivity.this, "volly 2"+error.toString(), Toast.LENGTH_LONG).show();
                 Log.e("ert", error.toString());
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(SalesReportActivity.this, LoginActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
             @Override

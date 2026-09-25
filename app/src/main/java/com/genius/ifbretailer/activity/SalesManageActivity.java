@@ -86,6 +86,7 @@ import java.util.concurrent.TimeUnit;
 
 
 public class SalesManageActivity extends AppCompatActivity {
+    private static final String TAG = "SalesManageActivity";
     TextView tvCategory, tvModel, tvTitle, tvFname, tvLname, tvMob, tvAltMob, tvEmail, tvPinCode, tvState, tvCity, tvArea, tvHouse, tvStreet, tvLand, tvDateTitle;
     TextView tvDate, tvInvoiceValue, tvScheme;
     LinearLayout llExYes, llExYesD, llExNo, llExNoD, llSchYes, llSchYesD, llSchNo, llSchNoD, llScheme;
@@ -1049,47 +1050,47 @@ public class SalesManageActivity extends AppCompatActivity {
                                                                                                                                 }
 
                                                                                                                             } else {
-                                                                                                                                etMobNumber.setError("Please neter Valid Phone Number");
+                                                                                                                                etMobNumber.setError("Please enter Valid Phone Number");
                                                                                                                                 etMobNumber.requestFocus();
                                                                                                                             }
 
                                                                                                                         } else {
-                                                                                                                            etMobNumber.setError("Please neter Valid Phone Number");
+                                                                                                                            etMobNumber.setError("Please enter Valid Phone Number");
                                                                                                                             etMobNumber.requestFocus();
                                                                                                                         }
 
                                                                                                                     } else {
-                                                                                                                        etMobNumber.setError("Please neter Valid Phone Number");
+                                                                                                                        etMobNumber.setError("Please enter Valid Phone Number");
                                                                                                                         etMobNumber.requestFocus();
                                                                                                                     }
 
                                                                                                                 } else {
-                                                                                                                    etMobNumber.setError("Please neter Valid Phone Number");
+                                                                                                                    etMobNumber.setError("Please enter Valid Phone Number");
                                                                                                                     etMobNumber.requestFocus();
                                                                                                                 }
 
                                                                                                             } else {
-                                                                                                                etMobNumber.setError("Please neter Valid Phone Number");
+                                                                                                                etMobNumber.setError("Please enter Valid Phone Number");
                                                                                                                 etMobNumber.requestFocus();
                                                                                                             }
 
                                                                                                         } else {
-                                                                                                            etMobNumber.setError("Please neter Valid Phone Number");
+                                                                                                            etMobNumber.setError("Please enter Valid Phone Number");
                                                                                                             etMobNumber.requestFocus();
                                                                                                         }
 
                                                                                                     } else {
-                                                                                                        etMobNumber.setError("Please neter Valid Phone Number");
+                                                                                                        etMobNumber.setError("Please enter Valid Phone Number");
                                                                                                         etMobNumber.requestFocus();
                                                                                                     }
 
                                                                                                 } else {
-                                                                                                    etMobNumber.setError("Please neter Valid Phone Number");
+                                                                                                    etMobNumber.setError("Please enter Valid Phone Number");
                                                                                                     etMobNumber.requestFocus();
                                                                                                 }
 
                                                                                             } else {
-                                                                                                etMobNumber.setError("Please neter Valid Phone Number");
+                                                                                                etMobNumber.setError("Please enter Valid Phone Number");
                                                                                                 etMobNumber.requestFocus();
                                                                                             }
 
@@ -1101,7 +1102,7 @@ public class SalesManageActivity extends AppCompatActivity {
 
 
                                                                                     } else {
-                                                                                        Toast.makeText(getApplicationContext(), "First name and Last name Should be diiferent", Toast.LENGTH_LONG).show();
+                                                                                        Toast.makeText(getApplicationContext(), "First name and Last name Should be different", Toast.LENGTH_LONG).show();
                                                                                     }
 
 
@@ -1134,12 +1135,12 @@ public class SalesManageActivity extends AppCompatActivity {
                                                             }
 
                                                         } else {
-                                                            Toast.makeText(getApplicationContext(), "Please enter Valid Pincode", Toast.LENGTH_LONG).show();
+                                                            Toast.makeText(getApplicationContext(), "Please enter Valid Pin code", Toast.LENGTH_LONG).show();
 
                                                         }
 
                                                     } else {
-                                                        Toast.makeText(getApplicationContext(), "Please enter Valid Pincode", Toast.LENGTH_LONG).show();
+                                                        Toast.makeText(getApplicationContext(), "Please enter Valid Pin code", Toast.LENGTH_LONG).show();
 
                                                     }
 
@@ -1288,7 +1289,8 @@ public class SalesManageActivity extends AppCompatActivity {
     private void setCategory() {
         Log.d("hitr", "1");
 
-        String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=4&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
+        //String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=4&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
+        String surl = AppController.APIV2URL+"api/CommonDDL?ModuleNo=4&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
         Log.d("ctegoryinput", surl);
         llLoader.setVisibility(View.VISIBLE);
         llMain.setVisibility(View.GONE);
@@ -1353,18 +1355,30 @@ public class SalesManageActivity extends AppCompatActivity {
 
                 //   Toast.makeText(DocumentManageActivity.this, "volly 2"+error.toString(), Toast.LENGTH_LONG).show();
                 Log.d("errort", "category");
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(SalesManageActivity.this, LoginActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }
 
     private void setModel(String categoryId) {
         //String surl = "http://111.93.182.173/IFBiOSApi/api/CommonDDL?ModuleNo=18&ID=" + categoryId + "&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
-        String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=18M&ID=" + categoryId + "&ID1=0&ID2="+prefManager.getBranchId()+"&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
+        //String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=18M&ID=" + categoryId + "&ID1=0&ID2="+prefManager.getBranchId()+"&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
+        String surl = AppController.APIV2URL+"api/CommonDDL?ModuleNo=18M&ID=" + categoryId + "&ID1=0&ID2="+prefManager.getBranchId()+"&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
 
         Log.d("modelinput", surl);
         final ProgressDialog progressBar = new ProgressDialog(this);
@@ -1434,9 +1448,14 @@ public class SalesManageActivity extends AppCompatActivity {
                 Log.d("errort", "model");
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }
@@ -1444,7 +1463,8 @@ public class SalesManageActivity extends AppCompatActivity {
 
     private void setTitle() {
         Log.d("hitr", "2");
-        String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=42&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
+        //String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=42&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
+        String surl = AppController.APIV2URL+"api/CommonDDL?ModuleNo=42&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
         llLoader.setVisibility(View.VISIBLE);
         llMain.setVisibility(View.GONE);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
@@ -1507,11 +1527,22 @@ public class SalesManageActivity extends AppCompatActivity {
 
                 //   Toast.makeText(DocumentManageActivity.this, "volly 2"+error.toString(), Toast.LENGTH_LONG).show();
                 Log.d("errort", "title");
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(SalesManageActivity.this, LoginActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }
@@ -1581,9 +1612,14 @@ public class SalesManageActivity extends AppCompatActivity {
             @Override
             public void onErrorResponse(VolleyError error) {
                 progressBar.dismiss();
-
                 //   Toast.makeText(DocumentManageActivity.this, "volly 2"+error.toString(), Toast.LENGTH_LONG).show();
                 Log.e("ert", error.toString());
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(SalesManageActivity.this, LoginActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
             @Override
@@ -1671,7 +1707,8 @@ public class SalesManageActivity extends AppCompatActivity {
 
     private void setScheme() {
         Log.d("hitr", "5");
-        String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=35&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
+        //String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=35&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
+        String surl = AppController.APIV2URL+"api/CommonDDL?ModuleNo=35&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
         final ProgressDialog progressBar = new ProgressDialog(this);
         progressBar.setCancelable(true);//you can cancel it by pressing back button
         progressBar.setMessage("Loading...");
@@ -1736,11 +1773,22 @@ public class SalesManageActivity extends AppCompatActivity {
 
                 //   Toast.makeText(DocumentManageActivity.this, "volly 2"+error.toString(), Toast.LENGTH_LONG).show();
                 Log.e("ert", error.toString());
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(SalesManageActivity.this, LoginActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }
@@ -1748,7 +1796,8 @@ public class SalesManageActivity extends AppCompatActivity {
 
     private void setState() {
         Log.d("hitr", "3");
-        String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=2&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
+        //String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=2&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
+        String surl = AppController.APIV2URL+"api/CommonDDL?ModuleNo=2&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
         Log.d("stateinput", surl);
         llLoader.setVisibility(View.VISIBLE);
         llMain.setVisibility(View.GONE);
@@ -1816,11 +1865,22 @@ public class SalesManageActivity extends AppCompatActivity {
 
                 //   Toast.makeText(DocumentManageActivity.this, "volly 2"+error.toString(), Toast.LENGTH_LONG).show();
                 Log.d("errort", "state");
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(SalesManageActivity.this, LoginActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }
@@ -1828,7 +1888,8 @@ public class SalesManageActivity extends AppCompatActivity {
     private void setCity() {
         Log.d("hitr", "4");
         tvCityName.setVisibility(View.GONE);
-        String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=14&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
+        //String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=14&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
+        String surl = AppController.APIV2URL+"api/CommonDDL?ModuleNo=14&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
         llLoader.setVisibility(View.VISIBLE);
         llMain.setVisibility(View.GONE);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
@@ -1907,7 +1968,8 @@ public class SalesManageActivity extends AppCompatActivity {
     }
 
     private void setSalesEntry() {
-        String surl = AppController.APIURL+"api/post_SalesEntry?TransNo=0&AEMEmployeeID=" + prefManager.getUserId() + "&_SalesDate=" + salesDate + "&FinancialYear=" + financialYear + "&Month=" + monthname + "&CategoryID=" + categoryId + "&Quantity=" + quantity + "&xmldata=0&UserID=" + prefManager.getUserId() + "&BranchID=" + prefManager.getBranchId() + "&ModelID=" + modelId + "&CustomerName=" + customerName.replaceAll("\\s+", "-") + "&CustomerPhNo=" + etMobNumber.getText().toString() + "&CustomerPinCode=" + etPinCode.getText().toString() + "&CustomerEmail=" + etEmailId.getText().toString() + "&InvoiceNo=" + etInvoiceNumber.getText().toString() + "&FinanceScheme=" + schemeId + "&DeliveryAddress=" + etHouse.getText().toString() + "-" + etLandMark.getText().toString().replaceAll("\\s+", "-") + "&FirstName=" + etFirstName.getText().toString().replaceAll("\\s+", "-") + "&LastName=" + etLastName.getText().toString().replaceAll("\\s+", "-") + "&CustomerAlternateNumber=" + altmob + "&HouseNo=" + etHouse.getText().toString().replaceAll("\\s+", "-") + "&StreetName=" + etStreetName.getText().toString().replaceAll("\\s+", "-") + "&Landmark=" + etLandMark.getText().toString().replaceAll("\\s+", "-") + "&Title=" + titleId + "&StateID=" + stateId + "&City=" + tvCityName.getText().toString().replaceAll("\\s+", "-") + "&InvoiceValue=" + etInvoiceValue.getText().toString() + "&Remarks=" + remarks + "&UnderExchange=" + underExchange + "&SalesEntryFlag=-1&Area=" + areaName + "&SecurityCode=" + prefManager.getSecurityCode();
+        //String surl = AppController.APIURL+"api/post_SalesEntry?TransNo=0&AEMEmployeeID=" + prefManager.getUserId() + "&_SalesDate=" + salesDate + "&FinancialYear=" + financialYear + "&Month=" + monthname + "&CategoryID=" + categoryId + "&Quantity=" + quantity + "&xmldata=0&UserID=" + prefManager.getUserId() + "&BranchID=" + prefManager.getBranchId() + "&ModelID=" + modelId + "&CustomerName=" + customerName.replaceAll("\\s+", "-") + "&CustomerPhNo=" + etMobNumber.getText().toString() + "&CustomerPinCode=" + etPinCode.getText().toString() + "&CustomerEmail=" + etEmailId.getText().toString() + "&InvoiceNo=" + etInvoiceNumber.getText().toString() + "&FinanceScheme=" + schemeId + "&DeliveryAddress=" + etHouse.getText().toString() + "-" + etLandMark.getText().toString().replaceAll("\\s+", "-") + "&FirstName=" + etFirstName.getText().toString().replaceAll("\\s+", "-") + "&LastName=" + etLastName.getText().toString().replaceAll("\\s+", "-") + "&CustomerAlternateNumber=" + altmob + "&HouseNo=" + etHouse.getText().toString().replaceAll("\\s+", "-") + "&StreetName=" + etStreetName.getText().toString().replaceAll("\\s+", "-") + "&Landmark=" + etLandMark.getText().toString().replaceAll("\\s+", "-") + "&Title=" + titleId + "&StateID=" + stateId + "&City=" + tvCityName.getText().toString().replaceAll("\\s+", "-") + "&InvoiceValue=" + etInvoiceValue.getText().toString() + "&Remarks=" + remarks + "&UnderExchange=" + underExchange + "&SalesEntryFlag=-1&Area=" + areaName + "&SecurityCode=" + prefManager.getSecurityCode();
+        String surl = AppController.APIV2URL+"api/post_SalesEntry?TransNo=0&AEMEmployeeID=" + prefManager.getUserId() + "&_SalesDate=" + salesDate + "&FinancialYear=" + financialYear + "&Month=" + monthname + "&CategoryID=" + categoryId + "&Quantity=" + quantity + "&xmldata=0&UserID=" + prefManager.getUserId() + "&BranchID=" + prefManager.getBranchId() + "&ModelID=" + modelId + "&CustomerName=" + customerName.replaceAll("\\s+", "-") + "&CustomerPhNo=" + etMobNumber.getText().toString() + "&CustomerPinCode=" + etPinCode.getText().toString() + "&CustomerEmail=" + etEmailId.getText().toString() + "&InvoiceNo=" + etInvoiceNumber.getText().toString() + "&FinanceScheme=" + schemeId + "&DeliveryAddress=" + etHouse.getText().toString() + "-" + etLandMark.getText().toString().replaceAll("\\s+", "-") + "&FirstName=" + etFirstName.getText().toString().replaceAll("\\s+", "-") + "&LastName=" + etLastName.getText().toString().replaceAll("\\s+", "-") + "&CustomerAlternateNumber=" + altmob + "&HouseNo=" + etHouse.getText().toString().replaceAll("\\s+", "-") + "&StreetName=" + etStreetName.getText().toString().replaceAll("\\s+", "-") + "&Landmark=" + etLandMark.getText().toString().replaceAll("\\s+", "-") + "&Title=" + titleId + "&StateID=" + stateId + "&City=" + tvCityName.getText().toString().replaceAll("\\s+", "-") + "&InvoiceValue=" + etInvoiceValue.getText().toString() + "&Remarks=" + remarks + "&UnderExchange=" + underExchange + "&SalesEntryFlag=-1&Area=" + areaName + "&SecurityCode=" + prefManager.getSecurityCode();
         Log.d("salesentry", surl);
         final ProgressDialog progressBar = new ProgressDialog(this);
         progressBar.setCancelable(true);//you can cancel it by pressing back button
@@ -1954,9 +2016,14 @@ public class SalesManageActivity extends AppCompatActivity {
                 Log.e("ert", error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }
@@ -2051,7 +2118,8 @@ public class SalesManageActivity extends AppCompatActivity {
 
 
     private void emailcheck1() {
-        String surl = AppController.APIURL+"api/CheckInvalidEmailID?EmailID=" + etEmailId.getText().toString();
+        //String surl = AppController.APIURL+"api/CheckInvalidEmailID?EmailID=" + etEmailId.getText().toString();
+        String surl = AppController.APIV2URL+"api/CheckInvalidEmailID?EmailID=" + etEmailId.getText().toString();
         Log.d("emailcheck", surl);
         final ProgressDialog progressBar = new ProgressDialog(this);
         progressBar.setCancelable(true);//you can cancel it by pressing back button
@@ -2095,15 +2163,21 @@ public class SalesManageActivity extends AppCompatActivity {
                 Log.e("ert", error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }
 
     private void mobNumbercheck() {
-        String surl = AppController.APIURL+"api/CheckInvalidMobileNo?MobileNo=" + etMobNumber.getText().toString();
+        //String surl = AppController.APIURL+"api/CheckInvalidMobileNo?MobileNo=" + etMobNumber.getText().toString();
+        String surl = AppController.APIV2URL+"api/CheckInvalidMobileNo?MobileNo=" + etMobNumber.getText().toString();
         Log.d("phnnumbercheck", surl);
         final ProgressDialog progressBar = new ProgressDialog(this);
         progressBar.setCancelable(true);//you can cancel it by pressing back button
@@ -2149,17 +2223,29 @@ public class SalesManageActivity extends AppCompatActivity {
 
                 Toast.makeText(SalesManageActivity.this, "volly 2" + error.toString(), Toast.LENGTH_LONG).show();
                 Log.e("ert", error.toString());
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(SalesManageActivity.this, LoginActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }
 
     private void altNumbercheck() {
-        String surl = AppController.APIURL+"api/CheckInvalidMobileNo?MobileNo=" + etPhnNumber.getText().toString();
+        //String surl = AppController.APIURL+"api/CheckInvalidMobileNo?MobileNo=" + etPhnNumber.getText().toString();
+        String surl = AppController.APIV2URL+"api/CheckInvalidMobileNo?MobileNo=" + etPhnNumber.getText().toString();
         Log.d("phnnumbercheck", surl);
         final ProgressDialog progressBar = new ProgressDialog(this);
         progressBar.setCancelable(true);//you can cancel it by pressing back button
@@ -2201,11 +2287,22 @@ public class SalesManageActivity extends AppCompatActivity {
 
                 Toast.makeText(SalesManageActivity.this, "volly 2" + error.toString(), Toast.LENGTH_LONG).show();
                 Log.e("ert", error.toString());
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(SalesManageActivity.this, LoginActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }
@@ -2410,7 +2507,50 @@ public class SalesManageActivity extends AppCompatActivity {
         pd.setMessage("Loading..");
         pd.setCancelable(false);
         pd.show();
-        AndroidNetworking.upload(AppController.APIURL+"api/post_EmployeeDummySalesWithInvoiceCSDV3")
+        Log.e(TAG, "postSale: "+"TransNo"+transNo
+                +"\nAEMEmployeeID:"+userId
+                +"\nSalesDate:"+salesDate
+                +"\nFinancialYear:"+financialYear
+                +"\nMonth:"+monthname
+                +"\nCategoryID:"+categoryId
+                +"\nQuantity:"+quantity
+                +"\nxmldata:"+transNo
+                +"\nUserID:"+userId
+                +"\nBranchID:"+branchId
+                +"\nModelID:"+modelId
+                +"\nCustomerName:"+customerName
+                +"\nCustomerPhNo:"+mobNumber
+                +"\nCustomerPinCode:"+pinCode
+                +"\nCustomerEmail:"+emailId
+                +"\nInvoiceNo:"+invoiceNumber
+                +"\nFinanceScheme:"+schemeId
+                +"\nDeliveryAddress:"+delivaryAddress
+                +"\nFirstName:"+fName
+                +"\nLastName:"+lName
+                +"\nCustomerAlternateNumber:"+""
+                +"\nHouseNo:"+houseNo
+                +"\nStreetName:"+streetname
+                +"\nLandmark:"+landMark
+                +"\nTitle:"+titleId
+                +"\nStateID:"+stateId
+                +"\nCity:"+cityName
+                +"\nInvoiceValue:"+invoiceValue
+                +"\nRemarks:"+remarks
+                +"\nUnderExchange:"+underExchange
+                +"\nArea:"+areaName
+                +"\nSalesEntryFlag:"+saleFlag
+                +"\nSerialNo:"+serailNumber
+                +"\nSerialNo1:"+odunumber
+                +"\nInstallationBy:"+installationBY
+                +"\nSalesType:"+salesType
+                +"\nWiFiDeviceStatus:"+wifi
+                +"\nCSD_Sales:"+csdSales
+                +"\nPedestalSales:"+pedestial
+                +"\nDeliveryAddress2:"+etMoreAddress.getText().toString()
+                +"\nAddressUpdateFlag:"+AddressUpdateFlag
+                +"\nSecurityCode:"+secirityCode );
+        //AndroidNetworking.upload(AppController.APIURL+"api/post_EmployeeDummySalesWithInvoiceCSDV3")
+        AndroidNetworking.upload(AppController.APIV2URL+"api/post_EmployeeDummySalesWithInvoiceCSDV3")
                 .addMultipartParameter("TransNo", transNo)
                 .addMultipartParameter("AEMEmployeeID", userId)
                 .addMultipartParameter("SalesDate", salesDate)
@@ -2432,7 +2572,6 @@ public class SalesManageActivity extends AppCompatActivity {
                 .addMultipartParameter("FirstName", fName)
                 .addMultipartParameter("LastName", lName)
                 .addMultipartParameter("CustomerAlternateNumber", "")
-
                 .addMultipartParameter("HouseNo", houseNo)
                 .addMultipartParameter("StreetName", streetname)
                 .addMultipartParameter("Landmark", landMark)
@@ -2454,7 +2593,7 @@ public class SalesManageActivity extends AppCompatActivity {
                 .addMultipartParameter("DeliveryAddress2", etMoreAddress.getText().toString())
                 .addMultipartParameter("AddressUpdateFlag", AddressUpdateFlag)
                 .addMultipartParameter("SecurityCode", secirityCode)
-
+                .addHeaders("Authorization", "Bearer " + prefManager.getGeniusAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -2498,7 +2637,13 @@ public class SalesManageActivity extends AppCompatActivity {
                     public void onError(ANError error) {
                         llSubmit.setEnabled(true);
                         pd.dismiss();
+                        Log.e(TAG, "onError: "+error.getErrorBody());
                         Toast.makeText(getApplicationContext(), "Something went wrong", Toast.LENGTH_LONG);
+                        if (error.getErrorCode() == 401){
+                            Intent intent = new Intent(SalesManageActivity.this, LoginActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
 
@@ -2530,7 +2675,8 @@ public class SalesManageActivity extends AppCompatActivity {
         pd.setMessage("Loading..");
         pd.setCancelable(false);
         pd.show();
-        AndroidNetworking.upload(AppController.APIURL+"api/post_EmployeeDummySalesWithInvoiceCSDV2")
+        //AndroidNetworking.upload(AppController.APIURL+"api/post_EmployeeDummySalesWithInvoiceCSDV2")
+        AndroidNetworking.upload(AppController.APIV2URL+"api/post_EmployeeDummySalesWithInvoiceCSDV2")
                 .addMultipartParameter("TransNo", transNo)
                 .addMultipartParameter("AEMEmployeeID", userId)
                 .addMultipartParameter("SalesDate", salesDate)
@@ -2572,7 +2718,7 @@ public class SalesManageActivity extends AppCompatActivity {
                 .addMultipartParameter("CSD_Sales", csdSales)
                 .addMultipartParameter("PedestalSales", pedestial)
                 .addMultipartParameter("SecurityCode", secirityCode)
-
+                .addHeaders("Authorization", "Bearer " + prefManager.getGeniusAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -2616,12 +2762,19 @@ public class SalesManageActivity extends AppCompatActivity {
                         llSubmit.setEnabled(true);
                         pd.dismiss();
                         Toast.makeText(getApplicationContext(), "Something went wrong", Toast.LENGTH_LONG);
+                        if (error.getErrorCode() == 401){
+                            Intent intent = new Intent(SalesManageActivity.this, LoginActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            startActivity(intent);
+                        }
+
                     }
                 });
     }
 
     private void ssaleFunction() {
         String serialNumber = "";
+
         for (int i = 0; i < allEds.size(); i++) {
             if (allEds.get(i).getText().toString().length() > 17) {
                 serialNumberList.add(allEds.get(i).getText().toString());
@@ -2629,7 +2782,7 @@ public class SalesManageActivity extends AppCompatActivity {
                 Log.d("Value ", serialNumber);
 
             }
-
+            Log.e("ssaleFunction", "ssaleFunction: "+serialNumber);
 
             for (int j = 0; j < allODEds.size(); j++) {
                 if (allODEds.get(j).getText().toString().length() > 17) {
@@ -2640,7 +2793,7 @@ public class SalesManageActivity extends AppCompatActivity {
 
                 }
             }
-
+            Log.e("odunumber", "odunumber: "+odunumber);
 
         }
 
@@ -2691,7 +2844,8 @@ public class SalesManageActivity extends AppCompatActivity {
 
 
     public void getToken(String token) {
-        String surl = AppController.APIURL+"api/get_CRMDummyTokenByReference?ReferenceNo=" + token + "&SecurityCode=" + prefManager.getSecurityCode();
+        //String surl = AppController.APIURL+"api/get_CRMDummyTokenByReference?ReferenceNo=" + token + "&SecurityCode=" + prefManager.getSecurityCode();
+        String surl = AppController.APIV2URL+"api/get_CRMDummyTokenByReference?ReferenceNo=" + token + "&SecurityCode=" + prefManager.getSecurityCode();
         Log.d("inputCheck", surl);
         final ProgressDialog progressBar = new ProgressDialog(this);
         progressBar.setCancelable(false);//you can cancel it by pressing back button
@@ -2804,11 +2958,22 @@ public class SalesManageActivity extends AppCompatActivity {
                 progressBar.dismiss();
                 Toast.makeText(SalesManageActivity.this, "volly 2" + error.toString(), Toast.LENGTH_LONG).show();
                 Log.e("ert", error.toString());
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(SalesManageActivity.this, LoginActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }
@@ -2871,15 +3036,15 @@ public class SalesManageActivity extends AppCompatActivity {
         pd.setCancelable(false);
         pd.show();
 
-        AndroidNetworking.upload(AppController.APIURL+"api/post_CRMTokenPushedStatus")
-
+        //AndroidNetworking.upload(AppController.APIURL+"api/post_CRMTokenPushedStatus")
+        AndroidNetworking.upload(AppController.APIV2URL+"api/post_CRMTokenPushedStatus")
                 .addMultipartParameter("TokenNo",token)
                 .addMultipartParameter("Remarks",status)
                 .addMultipartParameter("SecurityCode",prefManager.getSecurityCode())
+                .addHeaders("Authorization", "Bearer " + prefManager.getGeniusAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
-
                 .getAsJSONObject(new JSONObjectRequestListener() {
                     @Override
                     public void onResponse(JSONObject response) {
@@ -2895,7 +3060,11 @@ public class SalesManageActivity extends AppCompatActivity {
                         pd.dismiss();
                         successAlert(sucessText);
                         Toast.makeText(SalesManageActivity.this,"Wrong",Toast.LENGTH_LONG).show();
-
+                        if (error.getErrorCode() == 401){
+                            Intent intent = new Intent(SalesManageActivity.this, LoginActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
 
@@ -3582,10 +3751,12 @@ public class SalesManageActivity extends AppCompatActivity {
         pd.show();
 
 
-        AndroidNetworking.upload(AppController.APIURL+"api/post_CRMDummyReferenceTicket_V1")
+        //AndroidNetworking.upload(AppController.APIURL+"api/post_CRMDummyReferenceTicket_V1")
+        AndroidNetworking.upload(AppController.APIV2URL+"api/post_CRMDummyReferenceTicket_V1")
                 .addMultipartParameter("CRMData", CRMData)
                 .addMultipartParameter("UserID", prefManager.getUserId())
                 .addMultipartParameter("SecurityCode", prefManager.getSecurityCode())
+                .addHeaders("Authorization", "Bearer " + prefManager.getGeniusAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -3627,12 +3798,18 @@ public class SalesManageActivity extends AppCompatActivity {
                     public void onError(ANError error) {
                         pd.dismiss();
                         Toast.makeText(getApplicationContext(), "Something went wrong", Toast.LENGTH_LONG);
+                        if (error.getErrorCode() == 401){
+                            Intent intent = new Intent(SalesManageActivity.this, LoginActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }
 
     private void setSalesType() {
-        String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=SISY&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
+        //String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=SISY&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
+        String surl = AppController.APIV2URL+"api/CommonDDL?ModuleNo=SISY&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
         Log.d("modelinput", surl);
         final ProgressDialog progressBar = new ProgressDialog(this);
         progressBar.setCancelable(true);//you can cancel it by pressing back button
@@ -3692,17 +3869,28 @@ public class SalesManageActivity extends AppCompatActivity {
 
                 //   Toast.makeText(DocumentManageActivity.this, "volly 2"+error.toString(), Toast.LENGTH_LONG).show();
                 Log.d("errort", "model");
+                int statusCode = error.networkResponse.statusCode;;
+                if (statusCode == 401){
+                    Intent intent = new Intent(SalesManageActivity.this, LoginActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
-
     }
 
     private void setInstallation() {
-        String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=717&ID="+prefManager.getSalesPartyCode()+"&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
+        //String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=717&ID="+prefManager.getSalesPartyCode()+"&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
+        String surl = AppController.APIV2URL+"api/CommonDDL?ModuleNo=717&ID="+prefManager.getSalesPartyCode()+"&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
         Log.d("modelinput", surl);
         final ProgressDialog progressBar = new ProgressDialog(this);
         progressBar.setCancelable(true);//you can cancel it by pressing back button
@@ -3762,17 +3950,29 @@ public class SalesManageActivity extends AppCompatActivity {
 
                 //   Toast.makeText(DocumentManageActivity.this, "volly 2"+error.toString(), Toast.LENGTH_LONG).show();
                 Log.d("errort", "model");
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(SalesManageActivity.this, LoginActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }
 
     private void setDP(String modelID) {
-        String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=MDPR&ID=" + modelID + "&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
+        //String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=MDPR&ID=" + modelID + "&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
+        String surl = AppController.APIV2URL+"api/CommonDDL?ModuleNo=MDPR&ID=" + modelID + "&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
         Log.d("modelinput", surl);
         final ProgressDialog progressBar = new ProgressDialog(this);
         progressBar.setCancelable(true);//you can cancel it by pressing back button
@@ -3823,11 +4023,22 @@ public class SalesManageActivity extends AppCompatActivity {
 
                 //   Toast.makeText(DocumentManageActivity.this, "volly 2"+error.toString(), Toast.LENGTH_LONG).show();
                 Log.d("errort", "model");
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(SalesManageActivity.this, LoginActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(SalesManageActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }

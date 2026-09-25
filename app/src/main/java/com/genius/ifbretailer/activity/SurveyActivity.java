@@ -24,6 +24,7 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
@@ -42,15 +43,19 @@ import com.genius.ifbretailer.R;
 import com.genius.ifbretailer.model.SpinnerItemModule;
 import com.genius.ifbretailer.utility.AppController;
 import com.genius.ifbretailer.utility.PrefManager;
+import com.genius.ifbretailer.utility.RefreshAccessToken;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class SurveyActivity extends AppCompatActivity {
+    private static final String TAG = "SurveyActivity";
     Spinner spAirYes, spDishYes, spIFBDishYes;
     MultiSpinnerSearch spMulBrand, spMulTopBrand, spMulSalesVolume;
     EditText etRemark;
@@ -167,7 +172,8 @@ public class SurveyActivity extends AppCompatActivity {
     private void setSubmitChecking() {
         Log.d("hitr", "1");
 
-        String surl = AppController.APIURL+"api/get_EmployeeCRQuestionRTL?EmployeeID="+prefManager.getUserId()+"&Operation=1&SecurityCode="+prefManager.getSecurityCode();
+        //String surl = AppController.APIURL+"api/get_EmployeeCRQuestionRTL?EmployeeID="+prefManager.getUserId()+"&Operation=1&SecurityCode="+prefManager.getSecurityCode();
+        String surl = AppController.APIV2URL+"api/get_EmployeeCRQuestionRTL?EmployeeID="+prefManager.getUserId()+"&Operation=1&SecurityCode="+prefManager.getSecurityCode();
         Log.d("ctegoryinput", surl);
         llLoader.setVisibility(View.VISIBLE);
         scMain.setVisibility(View.GONE);
@@ -213,15 +219,45 @@ public class SurveyActivity extends AppCompatActivity {
                 }, new Response.ErrorListener() {
             @Override
             public void onErrorResponse(VolleyError error) {
+                Log.e("errort", ""+error);
+                if (error.networkResponse != null) {
+                    int statusCode = error.networkResponse.statusCode;
+                    Log.d("VolleyError", "Status Code: " + statusCode);
+                    if (statusCode == 401){
+                        RefreshAccessToken.apiCall(SurveyActivity.this, new RefreshAccessToken.OnResponse() {
+                            @Override
+                            public void onPostCall() {
 
+                            }
+
+                            @Override
+                            public void onSuccess() {
+                                setSubmitChecking();
+                            }
+
+                            @Override
+                            public void onFailure(String message) {
+                                Log.e(TAG, "onFailure: "+message);
+                                llLoader.setVisibility(View.GONE);
+                            }
+                        });
+                    }
+                } else {
+                    Log.d("VolleyError", "No network response");
+                }
 
                 //   Toast.makeText(DocumentManageActivity.this, "volly 2"+error.toString(), Toast.LENGTH_LONG).show();
                 Log.d("errort", "category");
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(SurveyActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(SurveyActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }
@@ -229,7 +265,8 @@ public class SurveyActivity extends AppCompatActivity {
     private void setCompanyList() {
         Log.d("hitr", "1");
 
-        String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=8002&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=RTL";
+        //String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=8002&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=RTL";
+        String surl = AppController.APIV2URL+"api/CommonDDL?ModuleNo=8002&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=RTL";
         Log.d("ctegoryinput", surl);
         final ProgressDialog progressDialog = new ProgressDialog(SurveyActivity.this);
         progressDialog.setMessage("Loading.");
@@ -317,9 +354,14 @@ public class SurveyActivity extends AppCompatActivity {
                 Log.d("errort", "category");
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(SurveyActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(SurveyActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }
@@ -559,7 +601,8 @@ public class SurveyActivity extends AppCompatActivity {
         pd.show();
 
 
-        AndroidNetworking.upload(AppController.APIURL+"api/post_EmployeeCRQuestionRTL")
+        //AndroidNetworking.upload(AppController.APIURL+"api/post_EmployeeCRQuestionRTL")
+        AndroidNetworking.upload(AppController.APIV2URL+"api/post_EmployeeCRQuestionRTL")
                 .addMultipartParameter("AEMEmployeeID", prefManager.getUserId())
                 .addMultipartParameter("Q1CID", brandName)
                 .addMultipartParameter("Q1Flag", acYes)
@@ -576,7 +619,7 @@ public class SurveyActivity extends AppCompatActivity {
                 .addMultipartParameter("Q5Flag", ifbdishYes)
                 .addMultipartParameter("Q5R", etRemark.getText().toString())
                 .addMultipartParameter("SecurityCode", "RTL")
-
+                .addHeaders("Authorization", "Bearer " + prefManager.getGeniusAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()

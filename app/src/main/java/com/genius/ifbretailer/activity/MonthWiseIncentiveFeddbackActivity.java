@@ -518,6 +518,11 @@ public class MonthWiseIncentiveFeddbackActivity extends AppCompatActivity {
 
                         pd.dismiss();
                         Toast.makeText(getApplicationContext(), "Something went wrong", Toast.LENGTH_LONG);
+                        if (error.getErrorCode() == 401){
+                            Intent intent = new Intent(MonthWiseIncentiveFeddbackActivity.this, LoginActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
 
@@ -557,7 +562,8 @@ public class MonthWiseIncentiveFeddbackActivity extends AppCompatActivity {
         pd.show();
         pd.setCancelable(false);
 
-        String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=900&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
+        //String surl = AppController.APIURL+"api/CommonDDL?ModuleNo=900&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
+        String surl = AppController.APIV2URL+"api/CommonDDL?ModuleNo=900&ID=0&ID1=0&ID2=0&ID3=0&SecurityCode=" + prefManager.getSecurityCode();
         Log.d("ctegoryinput", surl);
 
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
@@ -615,11 +621,22 @@ public class MonthWiseIncentiveFeddbackActivity extends AppCompatActivity {
 
                 //   Toast.makeText(DocumentManageActivity.this, "volly 2"+error.toString(), Toast.LENGTH_LONG).show();
                 Log.d("errort", "category");
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(MonthWiseIncentiveFeddbackActivity.this, LoginActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+prefManager.getGeniusAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(MonthWiseIncentiveFeddbackActivity.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(MonthWiseIncentiveFeddbackActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
 
     }

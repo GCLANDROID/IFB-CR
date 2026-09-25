@@ -37,8 +37,8 @@ public class CompetitorSalesDashboardActivity extends AppCompatActivity implemen
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
         }else if (view==binding.imgBack){
-            onBackPressed();
-        }else if (view==binding.imgHome){
+                onBackPressed();
+            }else if (view==binding.imgHome){
             Intent intent=new Intent(CompetitorSalesDashboardActivity.this,DashboardActivity.class);
             startActivity(intent);
             finish();

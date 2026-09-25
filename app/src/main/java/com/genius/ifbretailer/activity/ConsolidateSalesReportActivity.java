@@ -174,6 +174,12 @@ public class ConsolidateSalesReportActivity extends AppCompatActivity {
                 progressDialog.dismiss();
                 Toast.makeText(ConsolidateSalesReportActivity.this, "volly 2" + error.toString(), Toast.LENGTH_LONG).show();
                 Log.e("ert", error.toString());
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(ConsolidateSalesReportActivity.this, LoginActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
             @Override
@@ -185,7 +191,6 @@ public class ConsolidateSalesReportActivity extends AppCompatActivity {
         };
         RequestQueue requestQueue = Volley.newRequestQueue(ConsolidateSalesReportActivity.this,LoginActivity.getHurlStack());
         requestQueue.add(stringRequest);
-
     }
 
     private void onCLick(){
